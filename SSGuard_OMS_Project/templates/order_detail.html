@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} — SSGuard OMS{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Order #{{ order.id }} — {{ order.tracking_code }}</h2>
+    <p>
+        Status: <span class="badge badge-{{ order.status|lower }}">{{ order.status }}</span> |
+        Privacy Projection: <strong>{{ order.privacy_level }}</strong>
+    </p>
+    <table>
+        <tbody>
+            <tr><th style="width:220px;">Customer Name</th><td>{{ order.display_name }}</td></tr>
+            <tr><th>Telephone Number</th><td class="mono">{{ order.display_phone }}</td></tr>
+            <tr><th>Delivery Address</th><td>{{ order.display_address }}</td></tr>
+            <tr><th>Shoe Model &amp; Size</th><td>{{ order.shoe_model }} — {{ order.shoe_size }}</td></tr>
+            <tr><th>COD Amount</th><td class="mono">{{ order.display_cod }}</td></tr>
+            <tr><th>Created / Dispatched</th><td class="mono">{{ order.created_at }} / {{ order.dispatched_at or 'Not yet dispatched' }}</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3>Delivery Note (AT03: Stored XSS Demonstration)</h3>
+        <div class="note-box" id="delivery-note-display">
+            {% if security_mode == 'vulnerable' %}
+                {# unescaped for xss demo #}
+                {{ order.delivery_note | safe }}
+            {% else %}
+                {# auto-escaped in hardened mode #}
+                {{ order.delivery_note }}
+            {% endif %}
+        </div>
+        <form method="post" action="{{ url_for('update_order_note', order_id=order.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+            <div class="form-group">
+                <label for="delivery_note">Update Delivery Note</label>
+                <textarea id="delivery_note" name="delivery_note" rows="3">{{ order.delivery_note }}</textarea>
+            </div>
+            <button type="submit" class="btn">Save Note</button>
+        </form>
+        {% if security_mode == 'vulnerable' %}
+            <p style="font-size:0.82rem;color:#b91c1c;margin-top:8px;">
+                Vulnerable demo payload: <code>Call before drop-off &lt;script&gt;alert('SSGuard XSS Demo')&lt;/script&gt;</code>
+            </p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Edit Delivery Address &amp; COD (AT04: CSRF Protected Action)</h3>
+        {% if can_edit or security_mode == 'vulnerable' %}
+        <form method="post" action="{{ url_for('update_order', order_id=order.id) }}">
+            {% if security_mode == 'hardened' %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+            {% endif %}
+            <div class="form-group">
+                <label for="street_address">Street Address</label>
+                <input type="text" id="street_address" name="street_address" value="{{ order.street_address }}" required>
+            </div>
+            <div class="form-group">
+                <label for="cod_amount">COD Amount (VND)</label>
+                <input type="number" id="cod_amount" name="cod_amount" value="{{ order.cod_amount }}" required>
+            </div>
+            <button type="submit" class="btn">Update Order Details</button>
+        </form>
+        {% else %}
+            <div class="alert alert-info">
+                Your role (<code>{{ current_user.role }}</code>) has read-only access to order delivery details under Layer 4 RBAC.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

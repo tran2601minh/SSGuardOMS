@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SSGuard OMS{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="mode-banner {{ security_mode }}">
+        <div class="mode-status">
+            <span class="status-dot"></span>
+            {% if security_mode == 'hardened' %}
+                <span>HARDENED MODE &mdash; 8-Layer Defense in Depth Active (Local Simulation)</span>
+            {% else %}
+                <span>VULNERABLE MODE &mdash; Controls Disabled for Local Security Demonstration ONLY</span>
+            {% endif %}
+        </div>
+        <form class="mode-toggle-form" method="post" action="{{ url_for('toggle_mode') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+            <input type="hidden" name="next" value="{{ request.path }}">
+            {% if security_mode == 'hardened' %}
+                <input type="hidden" name="mode" value="vulnerable">
+                <button type="submit" class="btn-mode">Switch to Vulnerable</button>
+            {% else %}
+                <input type="hidden" name="mode" value="hardened">
+                <button type="submit" class="btn-mode">Switch to Hardened</button>
+            {% endif %}
+        </form>
+    </div>
+
+    <nav class="navbar">
+        <a class="brand" href="{{ url_for('index') }}">
+            SSGUARD OMS <span>Footwear Fulfilment</span>
+        </a>
+        <div class="nav-links">
+            <a href="{{ url_for('tracking') }}">Tracking</a>
+            {% if current_user %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('orders_list') }}">Orders</a>
+                <a href="{{ url_for('csrf_demo') }}">CSRF Demo</a>
+                {% if current_user.role in ['admin', 'support'] or security_mode == 'vulnerable' %}
+                    <a href="{{ url_for('monitoring') }}">Audit &amp; Alerts</a>
+                {% endif %}
+                <span class="user-pill">{{ current_user.username }} &middot; {{ current_user.role }}</span>
+                <form method="post" action="{{ url_for('logout') }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+                    <button type="submit" class="btn-nav-logout">Sign Out</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}">Sign In</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="alert alert-{{ category }}">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        SSGuard OMS — Local Academic Security Simulation (Synthetic Data Only). Vulnerable Mode is restricted to localhost academic testing.
+    </footer>
+</body>
+</html>

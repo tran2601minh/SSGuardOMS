@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Login — SSGuard OMS{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <div class="card">
+        <h2>Sign In to SSGuard OMS</h2>
+        <p>Authenticate with a synthetic local account to explore role-based order management and security controls.</p>
+        <form method="post" action="{{ url_for('login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn">Sign In</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Synthetic Local Demo Accounts</h3>
+        <p>All credentials below are fictional and created strictly for local demonstration.</p>
+        <table>
+            <thead>
+                <tr><th>Username</th><th>Role</th><th>Synthetic Password</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+                <tr><td class="mono">admin_minh</td><td>admin</td><td class="mono">Admin#SSG2026!</td><td>Full access + Audit log &amp; Alerts</td></tr>
+                <tr><td class="mono">support_linh</td><td>support</td><td class="mono">Support#SSG2026!</td><td>Order edits, CSRF demo, partial PII</td></tr>
+                <tr><td class="mono">warehouse_nam</td><td>warehouse</td><td class="mono">Pack#SSG2026!</td><td>Minimal fulfilment PII masking</td></tr>
+                <tr><td class="mono">cust_an</td><td>customer</td><td class="mono">ShoeBuyer1!</td><td>Owns #1001; test IDOR against #1002</td></tr>
+                <tr><td class="mono">demo_staff</td><td>support</td><td class="mono">demo123</td><td>AT05 brute-force / lockout target</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

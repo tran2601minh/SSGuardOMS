@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Customer Tracking — SSGuard OMS{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Customer Parcel Tracking Portal</h2>
+    {% if security_mode == 'vulnerable' %}
+        <div class="alert alert-danger">
+            <strong>Vulnerable Mode (AT01 — IDOR):</strong> Lookup uses predictable sequential Order IDs (e.g., <code>1001</code>, <code>1002</code>, <code>1004</code>) with no ownership check and returns full unmasked customer PII (name, phone, address, COD).
+        </div>
+        <form class="inline-form" method="get" action="{{ url_for('tracking') }}">
+            <input type="text" name="order_id" value="{{ request.args.get('order_id', '') }}" placeholder="Enter numeric Order ID (e.g., 1002)">
+            <button type="submit" class="btn btn-danger">Lookup Order (Vulnerable)</button>
+        </form>
+    {% else %}
+        <div class="alert alert-success">
+            <strong>Hardened Mode (AT01 &amp; Privacy-by-Design):</strong> Requires non-sequential tracking code (e.g., <code>SSG-8F12-B741</code>) plus the last 4 digits of the recipient phone number (e.g., <code>0202</code>), and masks sensitive PII.
+        </div>
+        <form method="post" action="{{ url_for('tracking') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="tracking_code">Tracking Code</label>
+                    <input type="text" id="tracking_code" name="tracking_code" value="{{ request.values.get('tracking_code', '') }}" placeholder="e.g., SSG-8F12-B741" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone_last4">Last 4 Digits of Phone</label>
+                    <input type="text" id="phone_last4" name="phone_last4" maxlength="4" value="{{ request.values.get('phone_last4', '') }}" placeholder="e.g., 0202" required>
+                </div>
+            </div>
+            <button type="submit" class="btn">Track Parcel Securely</button>
+        </form>
+    {% endif %}
+
+    {% if lookup_error %}
+        <div class="alert alert-warning" style="margin-top:12px;">{{ lookup_error }}</div>
+    {% endif %}
+
+    {% if order %}
+        <h3 style="margin-top:18px;">Shipment Result — {{ order.tracking_code }}</h3>
+        <table>
+            <tbody>
+                <tr><th style="width:220px;">Order ID</th><td class="mono">#{{ order.id }}</td></tr>
+                <tr><th>Status</th><td><span class="badge badge-{{ order.status|lower }}">{{ order.status }}</span></td></tr>
+                <tr><th>Recipient Name</th><td>{{ order.display_name }}</td></tr>
+                <tr><th>Telephone</th><td class="mono">{{ order.display_phone }}</td></tr>
+                <tr><th>Delivery Destination</th><td>{{ order.display_address }}</td></tr>
+                <tr><th>Footwear Item</th><td>{{ order.shoe_model }} ({{ order.shoe_size }})</td></tr>
+                <tr><th>COD Amount</th><td class="mono">{{ order.display_cod }}</td></tr>
+                <tr><th>Privacy Control</th><td><strong>{{ order.privacy_level }}</strong></td></tr>
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}HTTP {{ code }} — SSGuard OMS{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>HTTP {{ code }} — Security / Access Control Response</h2>
+    <div class="alert alert-danger">{{ message }}</div>
+    <p>Controlled error response active (Layer 7: no internal stack trace or database details exposed).</p>
+    <a class="btn" href="{{ url_for('index') }}">Return to SSGuard OMS</a>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Security Monitoring &amp; Audit — SSGuard OMS{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Tamper-Evident Audit Chain Verification (Layer 8)</h2>
+    {% if chain_result.valid %}
+        <div class="alert alert-success">
+            <strong>SHA-256 Chain Status: INTACT</strong> — {{ chain_result.reason }}
+        </div>
+    {% else %}
+        <div class="alert alert-danger">
+            <strong>SHA-256 Chain Status: INTEGRITY FAILURE DETECTED</strong> — {{ chain_result.reason }}
+        </div>
+    {% endif %}
+    <p style="font-size:0.86rem;color:#475569;">
+        Each audit entry hashes its timestamp, user, action, order ID, IP, details, and the previous record's SHA-256 digest.
+        Modifying or deleting an earlier entry invalidates all subsequent hashes.
+    </p>
+</div>
+
+<div class="card">
+    <h3>Security &amp; Bulk-Access Anomaly Alerts</h3>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Timestamp (UTC)</th><th>Severity</th><th>Alert Type</th><th>Actor</th><th>IP</th><th>Summary</th></tr>
+        </thead>
+        <tbody>
+            {% for a in alerts %}
+            <tr>
+                <td class="mono">#{{ a.id }}</td>
+                <td class="mono">{{ a.timestamp }}</td>
+                <td><span class="badge badge-high">{{ a.severity }}</span></td>
+                <td class="mono">{{ a.alert_type }}</td>
+                <td class="mono">{{ a.actor }}</td>
+                <td class="mono">{{ a.ip_address }}</td>
+                <td>{{ a.summary }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">No security alerts triggered yet. Run the local Fake-Shipper simulation or exceed 5 distinct order views in 60s to generate an alert.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Recent SHA-256 Hash-Chained Audit Log Entries</h3>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Timestamp</th><th>User (Role)</th><th>Action</th><th>Order</th><th>Details</th><th>Record Hash (Prefix)</th></tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td class="mono">#{{ log.id }}</td>
+                <td class="mono">{{ log.timestamp }}</td>
+                <td>{{ log.username }} ({{ log.role }})</td>
+                <td class="mono">{{ log.action }}</td>
+                <td class="mono">{{ log.order_id or '-' }}</td>
+                <td>{{ log.details }}</td>
+                <td class="mono">{{ log.record_hash[:16] }}...</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

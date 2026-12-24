@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SSGuard OMS{% endblock %}
+{% block content %}
+<div class="grid-4">
+    <div class="kpi-card">
+        <div class="kpi-label">Total Synthetic Orders</div>
+        <div class="kpi-value">{{ total_orders }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Dispatched (High Privacy Risk)</div>
+        <div class="kpi-value">{{ dispatched_orders }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Security Alerts</div>
+        <div class="kpi-value">{{ alert_count }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">SHA-256 Audit Chain</div>
+        <div class="kpi-value">
+            {% if audit_status.valid %}
+                <span class="badge badge-ok">INTACT ({{ audit_status.total_records }})</span>
+            {% else %}
+                <span class="badge badge-high">TAMPERED</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Five-Attack Security Workbench (AT01–AT05)</h2>
+    <p>Current user: <strong>{{ current_user.full_name }}</strong> (role: <code>{{ current_user.role }}</code>) | Active mode: <strong>{{ security_mode|upper }}</strong>.</p>
+    <table>
+        <thead>
+            <tr><th>Attack ID</th><th>Category</th><th>Controlled Demo Entry Point</th><th>Hardened Mode Control</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="mono">AT01</td>
+                <td>Broken Access Control / IDOR</td>
+                <td><a href="{{ url_for('order_detail', order_id=1002) }}">Order #1002</a> &amp; <a href="{{ url_for('tracking') }}">Tracking</a></td>
+                <td>RBAC + Object-Level Ownership (403) + Role PII Masking</td>
+            </tr>
+            <tr>
+                <td class="mono">AT02</td>
+                <td>SQL Injection</td>
+                <td><a href="{{ url_for('orders_list') }}">Orders Search</a> (<code>' OR '1'='1</code>)</td>
+                <td>Input Validation + SQLite Parameterized Queries (<code>?</code>)</td>
+            </tr>
+            <tr>
+                <td class="mono">AT03</td>
+                <td>Stored Cross-Site Scripting</td>
+                <td><a href="{{ url_for('order_detail', order_id=1001) }}">Delivery Note on Order #1001</a></td>
+                <td>Input Tag Rejection + Jinja2 Auto-Escape + Nonce CSP</td>
+            </tr>
+            <tr>
+                <td class="mono">AT04</td>
+                <td>Cross-Site Request Forgery</td>
+                <td><a href="{{ url_for('csrf_demo') }}">Local Forged Form Simulator</a></td>
+                <td>Flask-WTF Synchronizer Token + <code>SameSite=Strict</code> + Origin Check</td>
+            </tr>
+            <tr>
+                <td class="mono">AT05</td>
+                <td>Brute Force &amp; Weak Sessions</td>
+                <td><a href="{{ url_for('login') }}">Login Page</a> (<code>demo_staff</code>)</td>
+                <td>Argon2id + Rate Limiting / Lockout + Session Regeneration &amp; Revocation</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Privacy-by-Design Role Visibility Matrix (Layer 1)</h3>
+    <table>
+        <thead>
+            <tr><th>Role</th><th>Customer Name</th><th>Phone Number</th><th>Delivery Address</th><th>Shoe / Status</th><th>COD Amount</th><th>Operational Need</th></tr>
+        </thead>
+        <tbody>
+            {% for row in visibility_matrix %}
+            <tr>
+                <td><strong>{{ row.role }}</strong></td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.phone }}</td>
+                <td>{{ row.address }}</td>
+                <td>{{ row.shoe_status }}</td>
+                <td>{{ row.cod }}</td>
+                <td>{{ row.purpose }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

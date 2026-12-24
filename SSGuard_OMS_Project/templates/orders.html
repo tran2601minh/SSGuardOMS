@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Orders — SSGuard OMS{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Footwear Orders &amp; Fulfilment Queue</h2>
+    <p>
+        Search orders by shoe model, customer name, or tracking code.
+        {% if security_mode == 'vulnerable' %}
+            <strong>Vulnerable Mode (AT02):</strong> Raw SQL concatenation active — test payload: <code>' OR '1'='1' --</code>
+        {% else %}
+            <strong>Hardened Mode (AT02):</strong> Input validation + parameterized SQLite queries + role-based PII masking active.
+        {% endif %}
+    </p>
+
+    <form class="inline-form" method="get" action="{{ url_for('orders_list') }}">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search shoe model, tracking code, or customer...">
+        <button type="submit" class="btn">Search</button>
+        {% if query %}<a class="btn btn-secondary" href="{{ url_for('orders_list') }}">Reset</a>{% endif %}
+    </form>
+
+    {% if executed_sql %}
+        <div class="alert alert-danger">
+            <strong>Vulnerable Raw SQL Executed:</strong>
+            <div class="code-box">{{ executed_sql }}</div>
+        </div>
+    {% endif %}
+
+    {% if error_msg %}
+        <div class="alert alert-danger">{{ error_msg }}</div>
+    {% endif %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Tracking Code</th>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Delivery Location</th>
+                <th>Footwear Model</th>
+                <th>COD</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for o in orders %}
+            <tr>
+                <td class="mono">#{{ o.id }}</td>
+                <td class="mono">{{ o.tracking_code }}</td>
+                <td>{{ o.display_name }}</td>
+                <td class="mono">{{ o.display_phone }}</td>
+                <td>{{ o.display_address }}</td>
+                <td>{{ o.shoe_model }} ({{ o.shoe_size }})</td>
+                <td class="mono">{{ o.display_cod }}</td>
+                <td><span class="badge badge-{{ o.status|lower }}">{{ o.status }}</span></td>
+                <td><a class="btn" href="{{ url_for('order_detail', order_id=o.id) }}">View</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9">No matching orders found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
